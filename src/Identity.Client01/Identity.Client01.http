@@ -1,0 +1,6 @@
+@Identity.Client01_HostAddress = http://localhost:5202
+
+GET {{Identity.Client01_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

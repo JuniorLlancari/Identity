@@ -1,0 +1,119 @@
+@page "/"
+@page "/login"
+@layout UserLayout
+
+
+<div class="register-background">
+    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-10">
+        <MudPaper Class="pa-6 rounded-lg" Elevation="25">
+            <MudText Typo="Typo.h4" Class="text-center mb-6">Iniciar Sesión</MudText>
+
+            <MudTextField @bind-Value="LoginDtoRequest.Username" Label="Correo Electrónico" Variant="Variant.Outlined"
+            FullWidth="true" Margin="Margin.Dense" Required="true"
+            HelperText="Por favor, ingresa tu correo electrónico." />
+
+            <MudTextField @bind-Value="LoginDtoRequest.Password" Label="Contraseña" Variant="Variant.Outlined"
+            FullWidth="true" Margin="Margin.Dense" InputType="@PasswordInput"
+            Required="true" HelperText="Por favor, ingresa tu contraseña."
+            Class="mt-4" Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon"
+            OnAdornmentClick="ButtonTestclick" AdornmentAriaLabel="Show Password" />
+
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-6 w-100"
+            OnClick="HandleLogin">Iniciar Sesión</MudButton>
+
+
+        </MudPaper>
+        @if (IsLoading)
+        {
+            <MudOverlay DarkBackground="true" Class="d-flex justify-center align-center">
+                <MudProgressCircular Size=Size.Large Indeterminate="true" Color="Color.Primary" />
+            </MudOverlay>
+        }
+
+
+    </MudContainer>
+</div>
+
+
+
+ 
+
+@code {
+
+
+    public string Password { get; set; } = string.Empty;
+    private bool isShow;
+    private InputType PasswordInput = InputType.Password;
+    private string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+
+    [Inject] private ISnackbar Snackbar { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+
+    [Inject] IAuthService AuthService { get; set; } = default!;
+  
+
+    public LoginDtoRequest LoginDtoRequest { get; set; } = new();
+    public bool IsLoading { get; set; }
+
+    private bool ShowPassword = false;
+    private string PasswordInputType => ShowPassword ? "text" : "password";
+
+    void TogglePassword()
+    {
+        ShowPassword = !ShowPassword;
+    }
+
+    private async Task HandleLogin()
+    {
+        IsLoading = true;
+        try
+        {
+            var response = await AuthService.Login(LoginDtoRequest);
+
+            if (response.IsSuccess)
+            {
+                var auth = (AuthProviderService)AuthenticationStateProvider;
+                await auth.Autenticar(response.Data);
+
+                NavigationManager.NavigateTo("/inicio");
+            }
+            else
+            {
+                Snackbar.Add(response.ErrorMessage!,Severity.Error);
+            }
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void ButtonTestclick()
+    {
+        if (isShow)
+        {
+            isShow = false;
+            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+            PasswordInput = InputType.Password;
+        }
+        else
+        {
+            isShow = true;
+            PasswordInputIcon = Icons.Material.Filled.Visibility;
+            PasswordInput = InputType.Text;
+        }
+    }
+
+
+    private void logingoogle()
+    {
+        NavigationManager.NavigateTo("authentication/login");
+    }
+    private void logoutgoogle()
+    {
+        NavigationManager.NavigateTo("authentication/logout");
+    }
+
+}

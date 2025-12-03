@@ -1,0 +1,169 @@
+﻿@page "/usuario/crear"
+
+@using Identity.WebUi.Modules.Usuario.Models
+@using Identity.WebUi.Modules.Usuario.Services
+@using Identity.WebUi.Modules.Roles.Models
+@using Identity.WebUi.Modules.Roles.Services
+@using System.Linq
+
+@inject IUserService UserService
+@inject IRoleService RoleService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-6">
+    <MudPaper Elevation="4" Class="pa-6">
+
+        <MudText Typo="Typo.h4" Class="mb-4" Color="Color.Primary">
+            Registrar Usuario
+        </MudText>
+
+        <MudForm @ref="form">
+
+            <MudStack Spacing="2">
+
+                <MudTextField @bind-Value="model.Username"
+                              Label="Usuario"
+                              Required="true"
+                              For="@(() => model.Username)" />
+
+                <MudTextField @bind-Value="model.Password"
+                              Label="Contraseña"
+                              Required="true"
+                              Password="true"
+                              For="@(() => model.Password)" />
+
+                <MudTextField @bind-Value="model.FirstName"
+                              Label="Nombre"
+                              For="@(() => model.FirstName)" />
+
+                <MudTextField @bind-Value="model.LastName"
+                              Label="Apellido"
+                              For="@(() => model.LastName)" />
+
+                <MudTextField @bind-Value="model.FullName"
+                              Label="Nombre Completo"
+                              For="@(() => model.FullName)" />
+
+                <MudSelect T="string" 
+                    Required=true
+                    MultiSelection="true" 
+                    SelectAll="true" 
+                    SelectAllText="Select all roles" 
+                    HelperText="@value" @bind-Value="value" @bind-SelectedValues="options" 
+                    MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionText))"
+                        Label="Roles" AdornmentIcon="@Icons.Material.Filled.Search">
+                    @foreach (var feline in roles)
+                    {
+                        <MudSelectItem T="string" Value="@feline.Name">@feline.Name</MudSelectItem>
+                    }
+                </MudSelect>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           OnClick="Save"
+                           Disabled="@loading">
+                    Guardar
+                </MudButton>
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Dark"
+                           OnClick="@(() => Nav.NavigateTo("/usuario/listar"))">
+                    Cancelar
+                </MudButton>
+
+            </MudStack>
+
+        </MudForm>
+
+        @if (loading)
+        {
+            <MudProgressLinear Indeterminate="true" Class="mt-3" />
+        }
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+
+    private string value { get; set; } = "Nothing selected";
+    private IEnumerable<string> options { get; set; } = new HashSet<string>() { };
+
+
+    private string GetMultiSelectionText(List<string> selectedValues)
+    {
+        return $"{selectedValues.Count} role{(selectedValues.Count > 1 ? "s have" : " has")} been selected";
+    }
+
+
+
+
+
+
+    private UserDto model = new();
+    private MudForm form;
+    private bool loading = false;
+
+    private List<RoleDto> roles = new();
+    private HashSet<RoleDto> selectedRoles = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRoles();
+    }
+
+    private async Task LoadRoles()
+    {
+        var result = await RoleService.GetRoles();
+
+        if (result.IsSuccess)
+            roles = result.Data!;
+        else
+            Snackbar.Add("No se pudo cargar los roles", Severity.Error);
+    }
+
+    private async Task Save()
+    {
+        await form.Validate();
+
+        if (!form.IsValid)
+            return;
+
+        loading = true;
+
+
+
+
+        roles = options
+            .Select((name, index) => new RoleDto
+            {
+                Id = "0",   
+                Name = name
+            })
+            .ToList();
+
+
+
+
+        var result = await UserService.CreateUserAsync(new UserDto
+        {
+            Username = model.Username,
+            Password = model.Password,
+            FirstName = model.FirstName,
+            LastName = model.LastName,
+            FullName = model.FullName,
+            Roles = roles
+        });
+
+        loading = false;
+
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(result.ErrorMessage!, Severity.Error);
+            return;
+        }
+
+        Snackbar.Add("Usuario creado correctamente", Severity.Success);
+        Nav.NavigateTo("/usuario/listar");
+    }
+}

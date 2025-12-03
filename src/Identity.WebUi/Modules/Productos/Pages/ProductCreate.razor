@@ -1,0 +1,72 @@
+﻿@page "/producto/crear"
+@inject IProductService ProductService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-6">
+    <MudPaper Class="pa-6" Elevation="4">
+
+        <MudText Typo="Typo.h4" Class="mb-4" Color="Color.Primary">
+            Nuevo Producto
+        </MudText>
+
+        <MudForm @ref="form">
+
+            <MudStack Spacing="2">
+
+                <MudTextField @bind-Value="model.ProductName"
+                              Label="Nombre"
+                              Required="true"
+                              For="@(() => model.ProductName)" />
+
+                <MudTextField @bind-Value="model.Precio"
+                              Label="Precio"
+                              Required="true"
+                              For="@(() => model.Precio)" />
+
+                <MudTextField @bind-Value="model.Stock"
+                              Label="Stock"
+                              Required="true"
+                              For="@(() => model.Stock)" />
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           OnClick="Guardar">
+                    Guardar
+                </MudButton>
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Dark"
+                           OnClick="@(() => Navigation.NavigateTo("/producto/listar"))">
+                    Cancelar
+                </MudButton>
+
+            </MudStack>
+
+        </MudForm>
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private ProductDto model = new();
+    private MudForm? form;
+
+    private async Task Guardar()
+    {
+        await form!.Validate();
+        if (!form.IsValid)
+            return;
+
+        var result = await ProductService.CrearProducto(model);
+
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(result.ErrorMessage!, Severity.Error);
+            return;
+        }
+
+        Snackbar.Add("Producto creado correctamente", Severity.Success);
+        Navigation.NavigateTo("/producto/listar");
+    }
+}

@@ -1,0 +1,44 @@
+﻿@page "/producto/eliminar/{id:guid}"
+@inject IProductService ProductService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<MudPaper Class="pa-6 ma-4" Elevation="3">
+    <MudText Typo="Typo.h4" Color="Color.Error">Eliminar Producto</MudText>
+
+    <MudText Typo="Typo.h6">
+        ¿Deseas eliminar este producto?
+    </MudText>
+
+    <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="Eliminar">
+        Eliminar
+    </MudButton>
+
+    <MudButton Color="Color.Secondary" Variant="Variant.Outlined" OnClick="Volver">
+        Cancelar
+    </MudButton>
+</MudPaper>
+
+@code {
+    [Parameter] public Guid id { get; set; }
+
+    private async Task Eliminar()
+    {
+        var response = await ProductService.EliminarProducto(id);
+
+        if (response.IsSuccess)
+        {
+            Snackbar.Add("Producto eliminado", Severity.Success);
+            Navigation.NavigateTo("/producto/listar");
+        }
+        else
+        {
+            Snackbar.Add(response.ErrorMessage!, Severity.Error);
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/producto/listar");
+    }
+}

@@ -1,0 +1,90 @@
+﻿@page "/producto/editar/{id:guid}"
+@inject IProductService ProductService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<MudPaper Class="pa-6 ma-4" Elevation="3">
+    <MudText Typo="Typo.h4">Editar Producto</MudText>
+
+    <MudForm @ref="form" Model="@producto">
+
+        <MudStack Spacing="2">
+
+            <MudTextField T="string"
+                          Label="Nombre"
+                          For="@(() => producto.ProductName)"
+                          @bind-Value="producto.ProductName"
+                          Required="true" />
+
+            <MudTextField T="decimal"
+                          Label="Precio"
+                          For="@(() => producto.Precio)"
+                          @bind-Value="producto.Precio"
+                          Required="true" />
+
+            <MudTextField T="int"
+                          Label="Stock"
+                          For="@(() => producto.Stock)"
+                          @bind-Value="producto.Stock"
+                          Required="true" />
+
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Guardar">
+                Guardar Cambios
+            </MudButton>
+
+            <MudButton Color="Color.Dark" Variant="Variant.Outlined" OnClick="Volver">
+                Cancelar
+            </MudButton>
+
+
+        </MudStack>
+
+    </MudForm>
+</MudPaper>
+
+@code {
+    [Parameter] public Guid id { get; set; }
+
+    private ProductDto producto = new();
+    private MudForm? form;
+    public bool IsLoading { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+
+        var response = await ProductService.ObtenerProductoPorId(id);
+
+        if (response.IsSuccess)
+            producto = response.Data!;
+        else
+            Snackbar.Add(response.ErrorMessage!, Severity.Error);
+
+        IsLoading = false;
+    }
+
+    private async Task Guardar()
+    {
+        await form!.Validate();
+
+        if (!form.IsValid)
+            return;
+
+        var response = await ProductService.EditarProducto(producto);
+
+        if (response.IsSuccess)
+        {
+            Snackbar.Add("Producto actualizado correctamente", Severity.Success);
+            Navigation.NavigateTo("/producto/listar");
+        }
+        else
+        {
+            Snackbar.Add(response.ErrorMessage!, Severity.Error);
+        }
+    }
+
+    private void Volver()
+    {
+        Navigation.NavigateTo("/producto/listar");
+    }
+}

@@ -1,0 +1,119 @@
+﻿@page "/producto/listar"
+@using Identity.WebUi.Modules.Productos.Models
+@using Identity.WebUi.Modules.Productos.Services
+@inject NavigationManager Navigation
+
+@inject IProductService ProductService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+    <MudPaper Elevation="3" Class="pa-6 ma-4">
+        <MudGrid>
+
+            <MudItem xs="12" Class="d-flex justify-space-between align-center">
+                <MudText Typo="Typo.h3" Color="Color.Primary">Productos</MudText>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="IrCrear">
+                    Nuevo Producto
+                </MudButton>
+            </MudItem>
+
+            <MudItem xs="12">
+                @if (IsLoading)
+                {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-4" />
+                }
+
+                <MudDataGrid T="ProductDto"
+                             Items="@productos"
+                             Loading="@IsLoading"
+                             Hover="true"
+                             ReadOnly="true"
+                             Bordered="false"
+                             Striped="false"
+                             Class="elevation-1">
+
+
+                    <Columns>
+
+                        <PropertyColumn Property="x => x.ProductName" Title="Nombre" />
+                        <PropertyColumn Property="x => x.Precio" Title="Precio" />
+                        <PropertyColumn Property="x => x.Stock" Title="Stock" />
+
+                        <TemplateColumn Title="Acciones" TextAlignment="TextAlignment.Right">
+                            <CellTemplate>
+                                <MudStack Row="true" Spacing="0" Class="pa-2">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   OnClick="@(() => EditarProducto(context.Item.Id))" />
+
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   OnClick="@(() => EliminarProducto(context.Item.Id))" />
+                                </MudStack>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+
+                </MudDataGrid>
+            </MudItem>
+
+        </MudGrid>
+    </MudPaper>
+</MudContainer>
+
+@code {
+
+    private List<ProductDto> productos = new();
+    public bool IsLoading { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+
+
+
+    }
+
+    private async Task CargarProductos()
+    {
+        try
+        {
+            IsLoading = true;
+
+            var response = await ProductService.ListarProductos();
+
+            if (response.IsSuccess)
+                productos = response.Data!;
+            else
+                Snackbar.Add(response.ErrorMessage!, Severity.Error);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+ 
+
+    private void IrCrear()
+    {
+        Navigation.NavigateTo("/producto/crear");
+    }
+
+    private void EditarProducto(Guid id)
+    {
+        Navigation.NavigateTo($"/producto/editar/{id}");
+    }
+
+    private void EliminarProducto(Guid id)
+    {
+        Navigation.NavigateTo($"/producto/eliminar/{id}");
+    }
+}

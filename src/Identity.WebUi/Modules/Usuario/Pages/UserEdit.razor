@@ -1,0 +1,158 @@
+﻿@page "/usuario/editar/{id}"
+
+@using Identity.WebUi.Modules.Usuario.Models
+@using Identity.WebUi.Modules.Usuario.Services
+@using Identity.WebUi.Modules.Roles.Models
+@using Identity.WebUi.Modules.Roles.Services
+
+@inject IUserService UserService
+@inject IRoleService RoleService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-6">
+    <MudPaper Elevation="4" Class="pa-6">
+
+        <MudText Typo="Typo.h4" Class="mb-4" Color="Color.Primary">
+            Editar Usuario
+        </MudText>
+
+        <MudForm @ref="form">
+
+            <MudStack Spacing="2">
+
+                <MudTextField @bind-Value="model.Username"
+                              Label="Usuario"
+                              Disabled="true"
+                              For="@(() => model.Username)" />
+
+                <MudTextField @bind-Value="model.FirstName"
+                              Label="Nombre"
+                              For="@(() => model.FirstName)" />
+
+                <MudTextField @bind-Value="model.LastName"
+                              Label="Apellido"
+                              For="@(() => model.LastName)" />
+
+                <MudTextField @bind-Value="model.FullName"
+                              Label="Nombre Completo"
+                              For="@(() => model.FullName)" />
+
+                <!-- SELECT DE ROLES -->
+                <MudSelect T="string"
+                           MultiSelection="true"
+                           SelectedValues="selectedRoleNames"
+                           SelectedValuesChanged="OnSelectedRolesChanged"
+                           Label="Roles">
+                    @foreach (var role in roles)
+                    {
+                        <MudSelectItem T="string" Value="@role.Name">@role.Name</MudSelectItem>
+                    }
+                </MudSelect>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           OnClick="Save"
+                           Disabled="@loading">
+                    Guardar Cambios
+                </MudButton>
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Dark"
+                           OnClick="@(() => Nav.NavigateTo("/usuario/listar"))">
+                    Cancelar
+                </MudButton>
+
+            </MudStack>
+
+        </MudForm>
+
+        @if (loading)
+        {
+            <MudProgressLinear Indeterminate="true" Class="mt-3" />
+        }
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+    
+    private Task OnSelectedRolesChanged(IEnumerable<string> newSelected)
+    {
+        selectedRoleNames = new HashSet<string>(newSelected);
+        return Task.CompletedTask;
+    }
+
+
+    [Parameter] public string id { get; set; }
+
+    private UserDto model = new();
+    private MudForm form;
+    private bool loading = false;
+
+    private List<RoleDto> roles = new();
+    private HashSet<string> selectedRoleNames = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRoles();
+        await LoadUser();
+    }
+
+    private async Task LoadRoles()
+    {
+        var result = await RoleService.GetRoles();
+        if (result.IsSuccess)
+            roles = result.Data!;
+        else
+            Snackbar.Add("No se pudieron cargar los roles", Severity.Error);
+
+
+        if (model.Roles != null)
+            selectedRoleNames = model.Roles.Select(r => r.Name).ToHashSet();
+        else
+            selectedRoleNames = new HashSet<string>();
+    }
+
+    private async Task LoadUser()
+    {
+        var result = await UserService.GetUserByIdAsync(id);
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            Snackbar.Add("Usuario no encontrado", Severity.Error);
+            Nav.NavigateTo("/usuario/listar");
+            return;
+        }
+
+        model = result.Data;
+        selectedRoleNames = model.Roles
+            .Select(r => r.Name)
+            .ToHashSet();
+    }
+
+    private async Task Save()
+    {
+        await form.Validate();
+        if (!form.IsValid)
+            return;
+
+        loading = true;
+        model.Roles = selectedRoleNames
+            .Select(name => roles.First(r => r.Name == name))
+            .ToList();
+
+        var result = await UserService.UpdateUserAsync(model);
+
+        loading = false;
+
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(result.ErrorMessage!, Severity.Error);
+            return;
+        }
+
+        Snackbar.Add("Usuario actualizado correctamente", Severity.Success);
+        Nav.NavigateTo("/usuario/listar");
+    }
+}

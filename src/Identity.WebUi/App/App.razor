@@ -1,0 +1,33 @@
+﻿
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">            
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                @{
+                    if (context.User.Identity?.IsAuthenticated != true)
+                    {
+                        <RedirectToLogin/>
+                    }
+                    else
+                    {
+                        <p class="alert alert-danger">No esta autorizado para ver esta pagina</p>
+                    }
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+
+        <PageTitle>No encontrado</PageTitle>
+        <LayoutView Layout="@typeof(UserLayout)">
+            <h1 class="text-center">ERROR 404</h1>
+            <hr />
+            
+            
+        </LayoutView>
+    </NotFound>
+</Router>

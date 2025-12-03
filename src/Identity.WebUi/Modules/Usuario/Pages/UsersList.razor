@@ -1,0 +1,132 @@
+﻿@page "/usuario/listar"
+@using Identity.WebUi.Modules.Usuario.Models
+@using Identity.WebUi.Modules.Usuario.Services
+@inject IUserService UserService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+@attribute [Authorize(Roles = $"{RoleConstants.RolAdministrador},{RoleConstants.RolSupervisor}")]
+
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+    <MudPaper Elevation="3" Class="pa-6 ma-4">
+        <MudGrid>
+
+            <MudItem xs="12" Class="d-flex justify-space-between align-center">
+                <MudText Typo="Typo.h3" Color="Color.Primary">Usuarios</MudText>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="@(() => Nav.NavigateTo("/usuario/crear"))">
+                    Nuevo Usuario
+                </MudButton>
+            </MudItem>
+
+
+            <MudItem xs="12">
+
+                @if (IsLoading)
+                {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-4" />
+                }
+                else
+                {
+
+
+
+
+                    <MudDataGrid T="UserDto"
+                                 Items="@usuarios"
+                                 Loading="@IsLoading"
+                                 Hover="true"
+                                 ReadOnly="true"
+                                 Bordered="false"
+                                 Striped="false"
+                                 Class="elevation-1">
+
+               
+
+                        <Columns>
+
+                            <!-- USERNAME -->
+                            <PropertyColumn Property="x => x.Username" Title="Usuario" />
+
+                            <!-- FULLNAME -->
+                            <PropertyColumn Property="x => x.FullName" Title="Nombre Completo" />
+
+                            <!-- ROLES -->
+                            <TemplateColumn Title="Roles">
+                                <CellTemplate>
+                                    <MudStack Row="true" Spacing="1">
+                                        @foreach (var role in context.Item.Roles)
+                                        {
+                                            <MudChip Variant="Variant.Outlined"
+                                                     Color="Color.Primary"
+                                                     Size="Size.Small">
+                                                @role.Name
+                                            </MudChip>
+                                        }
+                                    </MudStack>
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <!-- ACTIONS -->
+                            <TemplateColumn Title="Acciones" TextAlignment="TextAlignment.Right">
+                                <CellTemplate>
+                                    <MudStack Row="true" Spacing="0" Class="pa-2">
+
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                       Color="Color.Primary"
+                                                       Size="Size.Small"
+                                                       OnClick="@(() => Nav.NavigateTo($"/usuario/editar/{context.Item.Id}"))" />
+
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                       Color="Color.Error"
+                                                       Size="Size.Small"
+                                                       OnClick="@(() => Nav.NavigateTo($"/usuario/eliminar/{context.Item.Id}"))" />
+
+                                    </MudStack>
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                        </Columns>
+
+                    </MudDataGrid>
+
+
+
+
+                }
+
+            </MudItem>
+
+
+        </MudGrid>
+
+
+
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private List<UserDto> usuarios = new();
+    private bool IsLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        var result = await UserService.GetUsers();
+
+        if (result.IsSuccess)
+            usuarios = result.Data!;
+        else
+            Snackbar.Add(result.ErrorMessage!, Severity.Error);
+
+        IsLoading = false;
+    }
+}

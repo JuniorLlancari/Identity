@@ -1,0 +1,54 @@
+﻿@page "/usuario/eliminar/{id}"
+@using Identity.WebUi.Modules.Usuario.Services
+@inject IUserService UserService
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.Small">
+    <MudPaper Class="pa-6 ma-4" Elevation="4">
+
+        <MudText Typo="Typo.h5">Eliminar Usuario</MudText>
+        <MudDivider Class="my-2" />
+
+        <MudText>¿Seguro que deseas eliminar este usuario?</MudText>
+
+        <MudStack Row="true" Spacing="2" Class="mt-4">
+            <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="Delete">
+                Sí, eliminar
+            </MudButton>
+
+            <MudButton Variant="Variant.Text" OnClick="@(() => Nav.NavigateTo("/usuario/listar"))">
+                Cancelar
+            </MudButton>
+        </MudStack>
+
+        @if (loading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [Parameter] public string id { get; set; }
+    private bool loading = false;
+
+    private async Task Delete()
+    {
+        loading = true;
+
+        var result = await UserService.DeleteUserAsync(id.ToString());
+
+        loading = false;
+
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(result.ErrorMessage!, Severity.Error);
+            return;
+        }
+
+        Snackbar.Add("Usuario eliminado correctamente", Severity.Success);
+        Nav.NavigateTo("/usuario/listar");
+    }
+}

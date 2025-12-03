@@ -1,0 +1,41 @@
+﻿
+
+
+﻿﻿<MudNavMenu>
+
+         <MudNavLink Href="/inicio" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">Hom</MudNavLink>
+
+
+    <AuthorizeView Roles="@($"{RoleConstants.RolAdministrador},{RoleConstants.RolSupervisor}")">
+        <MudNavLink Href="/usuario/listar"Match="NavLinkMatch.All"Icon="@Icons.Material.Filled.People">User
+        </MudNavLink>
+    </AuthorizeView>
+
+    <AuthorizeView Roles="@($"{RoleConstants.RolAdministrador},{RoleConstants.RolSupervisor}")">
+        <MudNavLink Href="/roles/listar"
+                    Match="NavLinkMatch.All"
+                    Icon="@Icons.Material.Filled.ListAlt">
+            Roles
+        </MudNavLink>
+    </AuthorizeView>
+
+
+    <MudNavLink Href="/producto/listar" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Inventory">Productos</MudNavLink>
+
+    
+    
+    <MudDivider />
+</MudNavMenu>
+
+
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+}

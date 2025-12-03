@@ -1,0 +1,114 @@
+﻿@page "/roles/listar"
+@using Identity.WebUi.Modules.Roles.Models
+@using Identity.WebUi.Modules.Roles.Services
+@inject IRoleService RoleService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+    <MudPaper Elevation="3" Class="pa-6 ma-4">
+        <MudGrid>
+
+            <MudItem xs="12" Class="d-flex justify-space-between align-center">
+                <MudText Typo="Typo.h3" Color="Color.Primary">Roles</MudText>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           >
+                    Nuevo Roles
+                </MudButton>
+            </MudItem>
+
+            <MudItem xs="12">
+
+
+                @if (IsLoading)
+                {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-4" />
+                }
+
+                <MudDataGrid T="RoleDto"
+                             Items="@roles"
+                             Loading="@IsLoading"
+                             Hover="true"
+                             ReadOnly="true"
+                             Bordered="false"
+                             Striped="false"
+                             Class="elevation-1">
+
+
+                    <Columns>
+
+                        <PropertyColumn Property="x => x.Name" Title="Nombre del Rol" />
+
+                        <TemplateColumn Title="Acciones" TextAlignment="TextAlignment.Right">
+                            <CellTemplate>
+                                <MudStack Row="true" Spacing="0" Class="pa-2">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   OnClick="@(() => OpenEditDialog(context.Item))" />
+
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   OnClick="@(() => OpenDeleteDialog(context.Item))" />
+                                </MudStack>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                    </Columns>
+
+                </MudDataGrid>
+
+
+
+
+
+            </MudItem>
+
+        </MudGrid>
+    </MudPaper>
+</MudContainer>
+
+@code {
+
+    private List<RoleDto> roles = new();
+    public bool IsLoading { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarRoles();
+    }
+
+    private async Task CargarRoles()
+    {
+        try
+        {
+            IsLoading = true;
+
+            var response = await RoleService.GetRoles();
+
+            if (response.IsSuccess)
+                roles = response.Data!;
+            else
+                Snackbar.Add(response.ErrorMessage!, Severity.Error);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task OpenEditDialog(RoleDto role)
+    {
+        Snackbar.Add("Pendiente de implementar", Severity.Info);
+    }
+
+    private async Task OpenDeleteDialog(RoleDto role)
+    {
+        Snackbar.Add("Pendiente de implementar", Severity.Info);
+    }
+
+}
