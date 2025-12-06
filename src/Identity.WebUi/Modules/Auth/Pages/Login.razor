@@ -22,6 +22,33 @@
             OnClick="HandleLogin">Iniciar Sesión</MudButton>
 
 
+            <MudText Class="text-center mt-4">
+                ¿No tienes cuenta? <MudLink Href="/register" Color="Color.Primary">Regístrate aquí</MudLink>
+            </MudText>
+            <MudText Class="text-center mt-4">
+                ¿Olvidaste tu contraseña? <MudLink Href="/resetPassword" Color="Color.Primary">Recuperala aquí</MudLink>
+            </MudText>
+            <MudDivider></MudDivider>
+
+            <MudItem Class="d-flex justify-center">
+                <p>O</p>
+            </MudItem>
+            <MudDivider></MudDivider>
+            
+            <MudItem Class="d-flex justify-center">
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Surface"
+                           StartIcon="@Icons.Material.Filled.Login"
+                           Style="width:70%;"
+                           Class="mt-4 rounded-lg"
+                           OnClick="logingoogle">
+                    Iniciar sesión con Google
+                </MudButton>
+            </MudItem>
+
+
+
+
         </MudPaper>
         @if (IsLoading)
         {
@@ -30,12 +57,12 @@
             </MudOverlay>
         }
 
-
     </MudContainer>
 </div>
 
 
 
+ 
  
 
 @code {
@@ -49,10 +76,10 @@
 
     [Inject] private ISnackbar Snackbar { get; set; } = null!;
     [Inject] private NavigationManager NavigationManager { get; set; } = null!;
-    [Inject] private AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     [Inject] IAuthService AuthService { get; set; } = default!;
-  
+
+    [Inject] private AuthProviderService AuthProvider { get; set; } = default!;
 
     public LoginDtoRequest LoginDtoRequest { get; set; } = new();
     public bool IsLoading { get; set; }
@@ -74,8 +101,7 @@
 
             if (response.IsSuccess)
             {
-                var auth = (AuthProviderService)AuthenticationStateProvider;
-                await auth.Autenticar(response.Data);
+                await AuthProvider.Autenticar(response.Data!.AccessToken);
 
                 NavigationManager.NavigateTo("/inicio");
             }
@@ -107,9 +133,12 @@
     }
 
 
-    private void logingoogle()
+    private async Task logingoogle()
     {
-        NavigationManager.NavigateTo("authentication/login");
+        NavigationManager.NavigateTo("https://localhost:5051/api/login/externo?provider=Google", true);
+
+        // await AuthService.LoginProveedor("Google");
+
     }
     private void logoutgoogle()
     {

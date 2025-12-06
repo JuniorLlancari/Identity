@@ -27,8 +27,27 @@ builder.Services.Scan(selector => selector
     .AsMatchingInterface()
     .WithScopedLifetime());
 
- 
-builder.Services.AddScoped<AuthenticationStateProvider, AuthProviderService>();
+builder.Services.AddOidcAuthentication(options =>
+{
+    options.ProviderOptions.Authority = "https://localhost:5051";
+    options.ProviderOptions.ClientId = "Cliente02";
+    options.ProviderOptions.ResponseType = "code";
+
+    options.ProviderOptions.DefaultScopes.Clear();
+    options.ProviderOptions.DefaultScopes.Add("openid");
+    options.ProviderOptions.DefaultScopes.Add("profile");
+    options.ProviderOptions.DefaultScopes.Add("email");
+    options.ProviderOptions.DefaultScopes.Add("api1");
+
+    options.ProviderOptions.RedirectUri = "https://localhost:5041/login-callback";
+    options.ProviderOptions.PostLogoutRedirectUri = "https://localhost:5041/";
+});
+
+
+
+builder.Services.AddScoped<AuthProviderService>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthProviderService>());
+
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddAuthorizationCore();

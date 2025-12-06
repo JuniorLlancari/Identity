@@ -18,7 +18,13 @@ public class AuthService : RestBase, IAuthService
     }
 
  
-
-
+    public async Task<Result> LoginProveedor(string proveedor)
+    {
+        return await SendAsync<Result>("externo?provider=Google");
+    }
+    //public async Task<Result<LoginDtoResponse>> ConfirmarAccesoExterno(LoginDtoRequest request)
+    //{
+    //    return await SendAsync<LoginDtoRequest, Result<LoginDtoResponse>>(request, HttpMethod.Post, "confirmar-acceso-externo");
+    //}
 
 }

@@ -1,0 +1,24 @@
+﻿@page "/login-ok"
+@inject Blazored.SessionStorage.ISessionStorageService sessionStorage
+@code {
+    [Parameter] public string token { get; set; } = default!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
+        var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+        var token = query["token"];
+        if (!string.IsNullOrEmpty(token))
+        {
+            var auth = (AuthProviderService)AuthenticationStateProvider;
+            await auth.Autenticar(token);
+            NavigationManager.NavigateTo("/inicio");
+        }
+        else
+        {
+            NavigationManager.NavigateTo("/login");
+        }
+    }
+}

@@ -1,4 +1,5 @@
-﻿using Identity.Application.Auth;
+﻿using Duende.IdentityServer;
+using Identity.Application.Auth;
 using Identity.Application.Contracts;
 using Identity.Domain.Productos;
 using Identity.Infraestructure.Configuration.Application;
@@ -7,6 +8,7 @@ using Identity.Infraestructure.Configuration.IdentityServer;
 using Identity.Infraestructure.Repositories;
 using Identity.Infraestructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -34,22 +36,34 @@ namespace Identity.Infraestructure
                 .AddDefaultTokenProviders();
 
 
-        
 
-            services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(o =>
-            {
-                o.Authority = configuration["ConfigToken:ApiUrlBase"];
-                o.TokenValidationParameters = new TokenValidationParameters
+
+            services.AddAuthentication()
+                .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, o =>
                 {
-                    ValidateAudience = false,
-                };
-                o.RequireHttpsMetadata = false;
+                    o.Authority = configuration["ConfigToken:ApiUrlBase"];
+                    o.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateAudience = false,
+                    };
+                    o.RequireHttpsMetadata = false;
+                })
+                .AddCookie(options =>
+                {
+                    options.Cookie.SameSite = SameSiteMode.None;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                })
+                .AddGoogle(options =>
+                {
+                    options.ClientId = configuration["Authentication:Google:ClientId"]!;
+                    options.ClientSecret = configuration["Authentication:Google:ClientSecret"]!;
+                    options.CallbackPath = "/signin-google";
+                    options.Scope.Add("openid");
+                    options.Scope.Add("profile");
+                    options.Scope.Add("email");
+                    //options.AuthorizationEndpoint += "?prompt=select_account";
+                });
 
-            });
 
 
 

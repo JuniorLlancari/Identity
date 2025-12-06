@@ -33,8 +33,8 @@ namespace Identity.API
                         c.WithOrigins("https://localhost:5041")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
-                        .AllowCredentials()
-                    .WithExposedHeaders("Content-Type"));
+                        .AllowCredentials());
+                    //.WithExposedHeaders("Content-Type"));
                     });
 
             builder.Services.AddMediatR(cfg =>
@@ -62,8 +62,9 @@ namespace Identity.API
 
 
             app.UseHttpsRedirection();
-            app.UseRouting();
             app.UseCors("corsConfiguration");
+            app.UseRouting();
+    
             app.UseAuthentication();
             app.UseAuthorization();
 

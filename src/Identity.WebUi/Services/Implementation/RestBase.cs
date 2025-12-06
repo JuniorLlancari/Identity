@@ -23,42 +23,53 @@ namespace Identity.WebUi.Proxy.Implementation
         protected async Task<TOutput> SendAsync<TInput, TOutput>(TInput request, HttpMethod method, string url)
             where TOutput : Result
         {
-            var separador = url.StartsWith('?') | url.StartsWith('/') ? string.Empty : "/";
-            separador = string.IsNullOrEmpty(url) ? string.Empty : separador;
 
-            var requestMessage = new HttpRequestMessage(method, $"{BaseUrl}{separador}{url}");
-            requestMessage.Content = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8,
-                MediaTypeNames.Application.Json);
-
-            var response = await HttpClient.SendAsync(requestMessage);
-            var contentString = await response.Content.ReadAsStringAsync();
-
-            if (!response.IsSuccessStatusCode)
+            try
             {
-                var errorResponse = await response.Content.ReadFromJsonAsync<TOutput>();
-                var mensaje = response.StatusCode switch
+                var separador = url.StartsWith('?') | url.StartsWith('/') ? string.Empty : "/";
+                separador = string.IsNullOrEmpty(url) ? string.Empty : separador;
+
+                var requestMessage = new HttpRequestMessage(method, $"{BaseUrl}{separador}{url}");
+                requestMessage.Content = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8,
+                    MediaTypeNames.Application.Json);
+
+                var response = await HttpClient.SendAsync(requestMessage);
+                var contentString = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
                 {
-                    //HttpStatusCode.BadRequest => "No se establecieron todos los datos correctos",
-                    //HttpStatusCode.NotFound => "No se encuentra el registro",
-                    HttpStatusCode.Conflict => errorResponse?.ErrorMessage,
-                    HttpStatusCode.Forbidden => "No tiene permisos para esta accion",
-                    HttpStatusCode.Unauthorized => "No tiene autorizacion para esta accion",
-                    HttpStatusCode.InternalServerError => "Error en el servidor, contacto con el administrador",
-                    _ => errorResponse?.ErrorMessage ?? "Error desconocido"
-                };
+                    var errorResponse = await response.Content.ReadFromJsonAsync<TOutput>();
+                    var mensaje = response.StatusCode switch
+                    {
+                        //HttpStatusCode.BadRequest => "No se establecieron todos los datos correctos",
+                        //HttpStatusCode.NotFound => "No se encuentra el registro",
+                        HttpStatusCode.Conflict => errorResponse?.ErrorMessage,
+                        HttpStatusCode.Forbidden => "No tiene permisos para esta accion",
+                        HttpStatusCode.Unauthorized => "No tiene autorizacion para esta accion",
+                        HttpStatusCode.InternalServerError => "Error en el servidor, contacto con el administrador",
+                        _ => errorResponse?.ErrorMessage ?? "Error desconocido"
+                    };
 
-                errorResponse = Activator.CreateInstance<TOutput>();
-                errorResponse.ErrorMessage = mensaje;
-                return errorResponse;
-            }
+                    errorResponse = Activator.CreateInstance<TOutput>();
+                    errorResponse.ErrorMessage = mensaje;
+                    return errorResponse;
+                }
 
-            var result = await response.Content.ReadFromJsonAsync<TOutput>();
-            if (result != null)
+                var result = await response.Content.ReadFromJsonAsync<TOutput>();
+                if (result != null)
+                {
+                    return result;
+                }
+
+                throw new InvalidOperationException($"Error en la solicitud {url}");
+
+            }catch(Exception ex)
             {
-                return result;
+                var exa = ex;
+                throw new InvalidOperationException($"Error en la solicitud {url}");
+
             }
 
-            throw new InvalidOperationException($"Error en la solicitud {url}");
         }
 
 

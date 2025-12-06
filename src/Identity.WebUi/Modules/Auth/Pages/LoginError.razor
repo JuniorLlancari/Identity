@@ -1,0 +1,34 @@
+﻿@page "/login-error"
+<div>
+    <h3>Error de Inicio de Sesión</h3>
+     <p class="alert alert-danger">@mensaje</p>
+
+    <button @onclick="VolverLogin">Volver al Inicio de Sesión</button>
+
+</div>
+
+@code {
+    [Parameter] public string mensaje { get; set; } = default!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+
+    public Task VolverLogin()
+    {
+        NavigationManager.NavigateTo("/login");
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        
+
+
+        var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
+        var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+        mensaje = query["mensaje"]!;
+      
+
+    }
+
+
+
+}

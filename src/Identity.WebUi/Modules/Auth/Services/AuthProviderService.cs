@@ -1,6 +1,7 @@
 ﻿using Blazored.SessionStorage;
 using Identity.WebUi.Modules.Auth.Models;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -12,6 +13,7 @@ public class AuthProviderService : AuthenticationStateProvider
     private readonly HttpClient _httpClient;
     private readonly ISessionStorageService _sessionStorageService;
     private readonly ClaimsPrincipal _anonimo = new ClaimsPrincipal(new ClaimsIdentity());
+    private const string TOKEN_KEY = "sesion-token";
 
     public AuthProviderService(HttpClient httpClient, ISessionStorageService sessionStorageService)
     {
@@ -20,16 +22,16 @@ public class AuthProviderService : AuthenticationStateProvider
     }
 
 
-    public async Task Autenticar(LoginDtoResponse? response)
+    public async Task Autenticar(string accessToken)
     {
         ClaimsPrincipal claimsPrincipal;
 
-        if (response is not null)
+        if (accessToken is not null)
         {
             _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", response.AccessToken);
+                new AuthenticationHeaderValue("Bearer", accessToken);
 
-            var jwt = ParseToken(response.AccessToken);
+            var jwt = ParseToken(accessToken);
 
             var identity = new ClaimsIdentity(
                 jwt.Claims.Select(c =>
@@ -41,12 +43,12 @@ public class AuthProviderService : AuthenticationStateProvider
 
             claimsPrincipal = new ClaimsPrincipal(identity);
 
-            await _sessionStorageService.SetItemAsync("sesion", response);
+            await _sessionStorageService.SetItemAsync(TOKEN_KEY, accessToken);
         }
         else
         {
             claimsPrincipal = _anonimo;
-            await _sessionStorageService.RemoveItemAsync("sesion");
+            await _sessionStorageService.RemoveItemAsync(TOKEN_KEY);
         }
 
         NotifyAuthenticationStateChanged(
@@ -63,16 +65,16 @@ public class AuthProviderService : AuthenticationStateProvider
 
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
-        var sesionUsuario = await _sessionStorageService.GetItemAsync<LoginDtoResponse>("sesion");
-        if (sesionUsuario is null)
+        var accessToken = await _sessionStorageService.GetItemAsync<string>(TOKEN_KEY);
+        if (accessToken is null)
         {
             return await Task.FromResult(new AuthenticationState(_anonimo));
         }
 
         _httpClient.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", sesionUsuario.AccessToken);
+            new AuthenticationHeaderValue("Bearer", accessToken);
 
-        var jwt = ParseToken(sesionUsuario.AccessToken);
+        var jwt = ParseToken(accessToken);
 
 
         var identity = new ClaimsIdentity(

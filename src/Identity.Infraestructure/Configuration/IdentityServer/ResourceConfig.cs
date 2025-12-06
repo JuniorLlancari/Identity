@@ -33,6 +33,24 @@ namespace Identity.Infraestructure.Configuration.IdentityServer
                     AllowedGrantTypes =GrantTypes.ResourceOwnerPassword,
                     ClientSecrets = {   new Secret("secret".Sha256())},
                     AllowedScopes = { "api1","openid", "profile", "email", "roles" }
+                },
+                new Client{
+                    ClientId = "Cliente02",
+                    ClientName = "AppBlazor",
+                    AllowedGrantTypes = GrantTypes.Code,
+                    RequirePkce = true,
+                    RequireClientSecret = false,
+                    AllowAccessTokensViaBrowser = true,
+                    AccessTokenLifetime = 3600,
+
+                    RedirectUris = { "https://localhost:5041/login-callback" },
+                    PostLogoutRedirectUris = { "https://localhost:5041/logout-callback" },
+                    AllowedCorsOrigins = { "https://localhost:5041" },
+
+                    //RedirectUris = { "https://localhost:5041/authentication/login-callback" },
+                    //PostLogoutRedirectUris = { "https://localhost:5041/"},
+                    //AllowedCorsOrigins = { "https://localhost:5041" },
+                    AllowedScopes = { "api1", "openid", "profile","roles", "email"}
                 }
             };
     }
