@@ -70,11 +70,8 @@ namespace Identity.API
 
             app.MapControllers();
 
-            using(var scope = app.Services.CreateScope())
-            {
-                var services = scope.ServiceProvider;
-                await DataSeeder.SeedAsync(services);
-            }
+            await DataSeeder.CreateDbIfNotExists(app);
+            
 
             app.Run();
         }

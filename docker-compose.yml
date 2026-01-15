@@ -9,12 +9,10 @@ services:
           POSTGRES_DB: identitydb
         ports:
           - "5432:5432"
-        volumes:
-          - C:\Users\junio\source\docker_vol\volumenes_identity:/var/lib/postgresql/data
+        # volumes:
+        #   - C:\Users\junio\source\docker_vol\volumenes_identity:/var/lib/postgresql/data
         networks:
             - galaxy_security
 
-
-            
 networks:
   galaxy_security: 
